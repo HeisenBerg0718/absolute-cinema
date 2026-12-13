@@ -178,7 +178,7 @@
             <span class="group-hover:text-zinc-100 transition">ABSOLUTE</span>
             <span class="text-cinema-red border-b-2 border-cinema-gold pb-[1px]">CINEMA</span>
           </div>
-          <div class="text-[8.5px] uppercase tracking-[0.22em] text-zinc-400 font-semibold hidden sm:block mt-0.5">Personal Film • TV • Anime Vault • v21</div>
+          <div class="text-[8.5px] uppercase tracking-[0.22em] text-zinc-400 font-semibold hidden sm:block mt-0.5">Personal Film • TV • Anime Vault • v22</div>
         </div>
       </button>
 
@@ -742,6 +742,23 @@
               <option value="watched">Watched Only (My Vault)</option>
               <option value="watchlist">My Watchlist Only</option>
               <option value="unwatched">Unwatched &amp; New Gems</option>
+            </select>
+            <select id="compareMoodFilterSelect" class="h-8 px-3 rounded-full bg-obsidian-950 border border-white/15 text-xs font-bold text-white" title="Filter titles by mood">
+              <option value="all">🎭 Mood: Any</option>
+              <option value="hype">💥 Action / Hype</option>
+              <option value="mind">🧠 Mind-Bending / Thriller</option>
+              <option value="chill">😂 Chill / Feel-Good</option>
+              <option value="dark">🕵️ Dark / Crime</option>
+              <option value="scifi">🚀 Sci-Fi / Fantasy</option>
+              <option value="drama">❤️ Emotional / Drama</option>
+            </select>
+            <select id="compareIndustrySelect" class="h-8 px-3 rounded-full bg-obsidian-950 border border-white/15 text-xs font-bold text-white" title="Filter by film industry">
+              <option value="all">🌍 All Industries</option>
+              <option value="hollywood">🇺🇸 Hollywood (English)</option>
+              <option value="bollywood">🇮🇳 Bollywood (Hindi)</option>
+              <option value="south">🔥 South Indian</option>
+              <option value="anime">⛩️ Japanese / Anime</option>
+              <option value="global">🌏 Korean &amp; Global</option>
             </select>
             <button id="compareAutoFillBtn" type="button" class="h-8 px-3.5 rounded-full bg-obsidian-900 hover:bg-cinema-gold/15 border border-cinema-gold/40 text-cinema-gold text-xs font-extrabold transition">🎲 Pick 3</button>
             <button id="compareClearBtn" type="button" class="h-8 px-3 rounded-full bg-obsidian-900 hover:bg-white/10 border border-white/15 text-zinc-300 text-xs font-bold transition">Clear</button>
@@ -2281,20 +2298,22 @@
           } catch (e) {}
         }
 
-        // 4. Movies -> Apple iTunes Search API (official Apple TV HD posters)
+        // 4. Movies -> Apple iTunes Search API (US + IN store fallback for Bollywood/South Indian)
         if (item.type === 'movie') {
-          try {
-            const res = await fetchWithTimeout(`https://itunes.apple.com/search?term=${encodeURIComponent(cleanTitle)}&media=movie&entity=movie&limit=5`, {}, 4500);
-            if (res.ok) {
-              const json = await res.json();
-              const results = json?.results || [];
-              const exact = results.find(r => (r.trackName || '').toLowerCase() === cleanTitle.toLowerCase()) || results[0];
-              if (exact?.artworkUrl100) {
-                const hdPoster = exact.artworkUrl100.replace(/\d+x\d+bb\./, '600x900bb.');
-                return { poster: hdPoster, backdrop: '' };
+          for (const ctry of ['us', 'in']) {
+            try {
+              const res = await fetchWithTimeout(`https://itunes.apple.com/search?term=${encodeURIComponent(cleanTitle)}&media=movie&entity=movie&country=${ctry}&limit=5`, {}, 4000);
+              if (res.ok) {
+                const json = await res.json();
+                const results = json?.results || [];
+                const exact = results.find(r => (r.trackName || '').toLowerCase() === cleanTitle.toLowerCase()) || results[0];
+                if (exact?.artworkUrl100) {
+                  const hdPoster = exact.artworkUrl100.replace(/\d+x\d+bb\./, '600x900bb.');
+                  return { poster: hdPoster, backdrop: '' };
+                }
               }
-            }
-          } catch (e) {}
+            } catch (e) {}
+          }
         }
 
         // 5. Universal Wikipedia Thumbnail Fallback (works for every classic/modern show & movie)
@@ -5493,6 +5512,65 @@
         }
       }
 
+      const COMPARE_INDUSTRY_CURATED = [
+        { title: 'Andhadhun', type: 'movie', year: 2018, genres: ['Thriller', 'Crime', 'Mystery'], lang: 'hi', runtimeHrs: 2.3 },
+        { title: 'Tumbbad', type: 'movie', year: 2018, genres: ['Horror', 'Fantasy', 'Drama'], lang: 'hi', runtimeHrs: 1.7 },
+        { title: '3 Idiots', type: 'movie', year: 2009, genres: ['Comedy', 'Drama'], lang: 'hi', runtimeHrs: 2.8 },
+        { title: 'Gangs of Wasseypur', type: 'movie', year: 2012, genres: ['Crime', 'Action', 'Drama'], lang: 'hi', runtimeHrs: 2.7 },
+        { title: 'Dangal', type: 'movie', year: 2016, genres: ['Drama', 'Action'], lang: 'hi', runtimeHrs: 2.7 },
+        { title: 'Drishyam', type: 'movie', year: 2015, genres: ['Crime', 'Thriller', 'Drama'], lang: 'hi', runtimeHrs: 2.7 },
+        { title: '12th Fail', type: 'movie', year: 2023, genres: ['Drama'], lang: 'hi', runtimeHrs: 2.4 },
+        { title: 'Kill', type: 'movie', year: 2023, genres: ['Action', 'Thriller', 'Crime'], lang: 'hi', runtimeHrs: 1.8 },
+        { title: 'Zindagi Na Milegi Dobara', type: 'movie', year: 2011, genres: ['Comedy', 'Drama', 'Adventure'], lang: 'hi', runtimeHrs: 2.6 },
+        { title: 'Hera Pheri', type: 'movie', year: 2000, genres: ['Comedy', 'Crime'], lang: 'hi', runtimeHrs: 2.6 },
+        { title: 'RRR', type: 'movie', year: 2022, genres: ['Action', 'Drama', 'Adventure'], lang: 'te', runtimeHrs: 3.1 },
+        { title: 'K.G.F: Chapter 2', type: 'movie', year: 2022, genres: ['Action', 'Crime', 'Drama'], lang: 'kn', runtimeHrs: 2.8 },
+        { title: 'Vikram', type: 'movie', year: 2022, genres: ['Action', 'Thriller', 'Crime'], lang: 'ta', runtimeHrs: 2.9 },
+        { title: 'Kantara', type: 'movie', year: 2022, genres: ['Action', 'Thriller', 'Drama'], lang: 'kn', runtimeHrs: 2.5 },
+        { title: 'Maharaja', type: 'movie', year: 2024, genres: ['Thriller', 'Crime', 'Drama'], lang: 'ta', runtimeHrs: 2.3 },
+        { title: 'Baahubali 2: The Conclusion', type: 'movie', year: 2017, genres: ['Action', 'Fantasy', 'Drama'], lang: 'te', runtimeHrs: 2.8 },
+        { title: 'Kalki 2898 AD', type: 'movie', year: 2024, genres: ['Sci-Fi', 'Action', 'Fantasy'], lang: 'te', runtimeHrs: 3.0 },
+        { title: 'Aavesham', type: 'movie', year: 2024, genres: ['Action', 'Comedy'], lang: 'ml', runtimeHrs: 2.6 },
+        { title: 'Parasite', type: 'movie', year: 2019, genres: ['Thriller', 'Drama', 'Comedy'], lang: 'ko', runtimeHrs: 2.2 },
+        { title: 'Oldboy', type: 'movie', year: 2003, genres: ['Thriller', 'Mystery', 'Action'], lang: 'ko', runtimeHrs: 2.0 },
+        { title: 'Train to Busan', type: 'movie', year: 2016, genres: ['Action', 'Horror', 'Thriller'], lang: 'ko', runtimeHrs: 2.0 },
+        { title: 'Squid Game', type: 'series', year: 2021, genres: ['Thriller', 'Drama', 'Mystery'], lang: 'ko', runtimeHrs: 8.5 },
+        { title: 'Dark', type: 'series', year: 2017, genres: ['Sci-Fi', 'Mystery', 'Thriller'], lang: 'de', runtimeHrs: 24 },
+        { title: 'Money Heist', type: 'series', year: 2017, genres: ['Crime', 'Thriller', 'Action'], lang: 'es', runtimeHrs: 35 }
+      ];
+
+      function detectCompareIndustry(item) {
+        const lang = (item?.original_language || item?.lang || '').toLowerCase();
+        if (lang === 'hi') return 'bollywood';
+        if (['te', 'ta', 'kn', 'ml'].includes(lang)) return 'south';
+        if (lang === 'ja' || (item?.type || '').toLowerCase() === 'anime') return 'anime';
+        if (['ko', 'es', 'fr', 'de', 'it', 'zh'].includes(lang)) return 'global';
+        if (lang === 'en') return 'hollywood';
+        const blob = `${item?.title || ''} ${item?.synopsis || ''} ${item?.director || ''}`.toLowerCase();
+        if (/yrf spy|maddock|cop universe|stree|tiger\s*3|pathaan|war\s*2|jawan|dunki|3 idiots|dangal|andhadhun|wasseypur|mirzapur|panchayat|sacred games|family man|farzi|tumbbad|drishyam|singham|bhediya|munjya|bhool bhulaiyaa|hera pheri|munna bhai|12th fail|laapataa|sholay|lagaan|swades|uri|shershaah|rockstar|tamasha|zindagi na|yeh jawaani|pk|kill/.test(blob)) return 'bollywood';
+        if (/lokesh cinematic|kgf|k\.g\.f|salaar|baahubali|rrr|kalki|pushpa|vikram|kaithi|leo|kantara|maharaja|jailer|eega|magadheera|rangasthalam|arjun reddy|aavesham|manjummel|premam|777 charlie|ponniyin|hanuman|devara/.test(blob)) return 'south';
+        if (/parasite|oldboy|train to busan|squid game|all of us are dead|memories of murder|vincenzo|alice in borderland|money heist|la casa|dark/.test(blob)) return 'global';
+        return 'hollywood';
+      }
+
+      function matchesCompareIndustry(item, indF) {
+        if (!indF || indF === 'all') return true;
+        return detectCompareIndustry(item) === indF;
+      }
+
+      function matchesCompareMood(item, moodF) {
+        if (!moodF || moodF === 'all') return true;
+        const gBlob = (Array.isArray(item?.genres) ? item.genres.join(' ') : '') + ' ' + (item?.synopsis || '');
+        const g = gBlob.toLowerCase();
+        if (moodF === 'hype') return /action|adventure|superhero|thriller|war|martial/.test(g);
+        if (moodF === 'mind') return /mystery|thriller|psychological|sci-fi|science fiction|mind/.test(g);
+        if (moodF === 'chill') return /comedy|romance|family|slice of life|feel-good|musical|animation/.test(g);
+        if (moodF === 'dark') return /crime|noir|horror|dark|gangster|detective/.test(g);
+        if (moodF === 'scifi') return /sci-fi|science fiction|fantasy|multiverse|space|cyberpunk|supernatural/.test(g);
+        if (moodF === 'drama') return /drama|biography|history|emotional/.test(g);
+        return true;
+      }
+
       function matchesArenaFormat(item, typeF) {
         if (!typeF || typeF === 'all') return true;
         const tRaw = (item?.type || 'movie').toLowerCase();
@@ -5573,6 +5651,8 @@
         }
         const typeF = document.getElementById('compareTypeSelect')?.value || 'all';
         const scopeF = document.getElementById('compareScopeSelect')?.value || 'everything';
+        const moodF = document.getElementById('compareMoodFilterSelect')?.value || 'all';
+        const indF = document.getElementById('compareIndustrySelect')?.value || 'all';
         const watchedKeys = new Set(state.vault.filter(v => v.status === 'watched').map(v => (v.title || '').toLowerCase()));
         const seq = ++compareSearchSeq;
         dd.classList.remove('hidden');
@@ -5583,6 +5663,8 @@
         const addHit = (obj) => {
           if (!obj?.title) return;
           if (!matchesArenaFormat(obj, typeF)) return;
+          if (!matchesCompareMood(obj, moodF)) return;
+          if (!matchesCompareIndustry(obj, indF)) return;
           if (scopeF === 'unwatched' && watchedKeys.has(obj.title.toLowerCase())) return;
           const k = `${obj.title.toLowerCase()}__${obj.type}`;
           if (seen.has(k)) return;
@@ -5597,7 +5679,7 @@
           if (scopeF === 'watched' && v.status !== 'watched') return false;
           if (scopeF === 'watchlist' && v.status !== 'watchlist') return false;
           if (scopeF === 'unwatched' && v.status === 'watched') return false;
-          return matchesArenaFormat(v, typeF);
+          return matchesArenaFormat(v, typeF) && matchesCompareMood(v, moodF) && matchesCompareIndustry(v, indF);
         }).slice(0, 6).forEach(v => {
           addHit({
             title: v.title,
@@ -5631,6 +5713,7 @@
               addHit({
                 tmdbId: r.id,
                 tmdbMediaType: r.media_type,
+                original_language: r.original_language || '',
                 title: r.title || r.name,
                 type: isAni ? 'anime' : (r.media_type === 'tv' ? 'series' : 'movie'),
                 year: Number((r.release_date || r.first_air_date || '2025').slice(0, 4)),
@@ -5958,8 +6041,13 @@
         if (compareList.length >= 2) runWatchCompareVerdict();
       });
 
-      ['compareTypeSelect', 'compareScopeSelect'].forEach(selId => {
+      ['compareTypeSelect', 'compareScopeSelect', 'compareMoodFilterSelect', 'compareIndustrySelect'].forEach(selId => {
         document.getElementById(selId)?.addEventListener('change', () => {
+          if (selId === 'compareMoodFilterSelect') {
+            const mf = document.getElementById('compareMoodFilterSelect')?.value;
+            const vibeSel = document.getElementById('compareMoodSelect');
+            if (vibeSel && ['hype', 'mind', 'chill'].includes(mf)) vibeSel.value = mf;
+          }
           const v = (document.getElementById('compareSearchInput')?.value || '').trim();
           if (v.length >= 2) searchCompareContenders(v);
         });
@@ -5968,6 +6056,8 @@
       document.getElementById('compareAutoFillBtn')?.addEventListener('click', () => {
         const typeF = document.getElementById('compareTypeSelect')?.value || 'all';
         const scopeF = document.getElementById('compareScopeSelect')?.value || 'everything';
+        const moodF = document.getElementById('compareMoodFilterSelect')?.value || 'all';
+        const indF = document.getElementById('compareIndustrySelect')?.value || 'all';
         const watchedKeys = new Set(state.vault.filter(v => v.status === 'watched').map(v => (v.title || '').toLowerCase()));
         const map = new Map();
         const addCand = (it) => {
@@ -5976,6 +6066,8 @@
           const k = title.toLowerCase();
           if (map.has(k)) return;
           if (!matchesArenaFormat(it, typeF)) return;
+          if (!matchesCompareMood(it, moodF)) return;
+          if (!matchesCompareIndustry(it, indF)) return;
           if (scopeF === 'unwatched' && watchedKeys.has(k)) return;
           map.set(k, it);
         };
@@ -5990,6 +6082,7 @@
           (typeof CURATED_UNIVERSES !== 'undefined' ? CURATED_UNIVERSES : []).forEach(u => (u.items || []).forEach(it => addCand({ ...it, synopsis: it.synopsis || `Part of ${u.name}` })));
           (typeof ROULETTE_MEGA_CATALOG !== 'undefined' ? ROULETTE_MEGA_CATALOG : []).forEach(addCand);
           (typeof rouletteLivePool !== 'undefined' ? rouletteLivePool : []).forEach(addCand);
+          COMPARE_INDUSTRY_CURATED.forEach(addCand);
         }
 
         let pool = Array.from(map.values());
