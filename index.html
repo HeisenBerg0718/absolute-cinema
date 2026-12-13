@@ -142,12 +142,6 @@
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <link rel="manifest" href="./manifest.json" />
-  <link rel="apple-touch-icon" href="./icon-192.png" />
-  <meta name="theme-color" content="#09090d" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Absolute Cinema" />
 </head>
 <body class="min-h-screen antialiased selection:bg-cinema-red/40 selection:text-white">
 
@@ -727,7 +721,7 @@
   <div id="view-arena" class="app-view hidden">
     <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
       <!-- Watch Showdown: Compare 2–4 Movies, TV Shows, or Anime -->
-      <section id="watchCompareSection" class="glass-panel rounded-3xl p-6 space-y-5 border border-cinema-gold/35">
+      <section id="watchCompareSection" class="relative z-30 glass-panel rounded-3xl p-6 space-y-5 border border-cinema-gold/35">
         <div class="flex flex-wrap items-start justify-between gap-3">
           <div>
             <div class="text-[10px] font-extrabold uppercase tracking-[0.24em] text-cinema-gold">⚖️ Watch Showdown • Taste DNA Powered</div>
@@ -735,7 +729,20 @@
             <p class="text-xs text-zinc-400 mt-0.5">Add 2, 3, or 4 movies, TV shows, or anime (from your Vault or live TMDB + AniList) — we'll rank them against your Taste DNA &amp; mood and tell you exactly why to watch the winner.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
-            <button id="compareAutoFillBtn" type="button" class="h-8 px-3.5 rounded-full bg-obsidian-900 hover:bg-cinema-gold/15 border border-cinema-gold/40 text-cinema-gold text-xs font-extrabold transition">🎲 Pick 3 from Watchlist</button>
+            <select id="compareTypeSelect" class="h-8 px-3 rounded-full bg-obsidian-950 border border-white/15 text-xs font-bold text-white" title="Filter format">
+              <option value="all">Any Format (All)</option>
+              <option value="movie">Movies Only</option>
+              <option value="series">TV Series Only</option>
+              <option value="anime">Anime Only</option>
+              <option value="cartoon">Cartoons &amp; Animation</option>
+            </select>
+            <select id="compareScopeSelect" class="h-8 px-3 rounded-full bg-obsidian-950 border border-white/15 text-xs font-bold text-white" title="Choose title pool">
+              <option value="everything">Everything (Vault + Live)</option>
+              <option value="watched">Watched Only (My Vault)</option>
+              <option value="watchlist">My Watchlist Only</option>
+              <option value="unwatched">Unwatched &amp; New Gems</option>
+            </select>
+            <button id="compareAutoFillBtn" type="button" class="h-8 px-3.5 rounded-full bg-obsidian-900 hover:bg-cinema-gold/15 border border-cinema-gold/40 text-cinema-gold text-xs font-extrabold transition">🎲 Pick 3</button>
             <button id="compareClearBtn" type="button" class="h-8 px-3 rounded-full bg-obsidian-900 hover:bg-white/10 border border-white/15 text-zinc-300 text-xs font-bold transition">Clear</button>
           </div>
         </div>
@@ -814,10 +821,24 @@
               <div class="text-[10px] font-extrabold uppercase tracking-[0.24em] text-cinema-red">Head-to-Head Ranking</div>
               <h2 class="font-cinema text-4xl text-white">1v1 Cinema Battle</h2>
             </div>
-            <button id="nextBattleBtn" type="button" class="h-8 px-3.5 rounded-full bg-obsidian-900 hover:bg-obsidian-800 border border-white/15 text-xs font-bold text-zinc-300 inline-flex items-center gap-1.5">
-              <i data-lucide="refresh-cw" class="w-3.5 h-3.5 text-cinema-gold"></i>
-              <span>Skip Matchup</span>
-            </button>
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="battleTypeSelect" class="h-8 px-3 rounded-full bg-obsidian-950 border border-white/15 text-xs font-bold text-white" title="Filter format">
+                <option value="all">Any Format (All)</option>
+                <option value="movie">Movies Only</option>
+                <option value="series">TV Series Only</option>
+                <option value="anime">Anime Only</option>
+                <option value="cartoon">Cartoons &amp; Animation</option>
+              </select>
+              <select id="battleScopeSelect" class="h-8 px-3 rounded-full bg-obsidian-950 border border-white/15 text-xs font-bold text-white" title="Choose battle pool">
+                <option value="watched">Watched Only (My Vault)</option>
+                <option value="everything">Everything (My Vault)</option>
+                <option value="watchlist">My Watchlist Only</option>
+              </select>
+              <button id="nextBattleBtn" type="button" class="h-8 px-3.5 rounded-full bg-obsidian-900 hover:bg-obsidian-800 border border-white/15 text-xs font-bold text-zinc-300 inline-flex items-center gap-1.5">
+                <i data-lucide="refresh-cw" class="w-3.5 h-3.5 text-cinema-gold"></i>
+                <span>Skip Matchup</span>
+              </button>
+            </div>
           </div>
 
           <div id="battleArenaPair" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
@@ -1537,27 +1558,27 @@
         </div>
 
         <!-- Footer Actions -->
-        <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-white/10">
-          <div class="flex items-center gap-2">
-            <a id="detailTrailerBtn" href="#" target="_blank" rel="noopener noreferrer" class="h-9 px-4 rounded-full bg-cinema-red hover:bg-red-500 text-white text-xs font-bold inline-flex items-center gap-1.5 transition">
-              <i data-lucide="play" class="w-3.5 h-3.5"></i>
+        <div class="flex flex-wrap items-center justify-between gap-2.5 pt-4 border-t border-white/10">
+          <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+            <a id="detailTrailerBtn" href="#" target="_blank" rel="noopener noreferrer" class="h-9 px-3.5 rounded-full bg-cinema-red hover:bg-red-500 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 transition">
+              <i data-lucide="play" class="w-3.5 h-3.5 shrink-0"></i>
               <span>Watch Trailer</span>
             </a>
-            <button id="detailPrintTicketBtn" type="button" class="h-9 px-4 rounded-full bg-obsidian-900 hover:bg-obsidian-800 border border-cinema-gold/45 text-cinema-gold text-xs font-extrabold inline-flex items-center gap-1.5 transition">
-              <i data-lucide="ticket" class="w-3.5 h-3.5"></i>
+            <button id="detailPrintTicketBtn" type="button" class="h-9 px-3.5 rounded-full bg-obsidian-900 hover:bg-obsidian-800 border border-cinema-gold/45 text-cinema-gold text-xs font-extrabold inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 transition">
+              <i data-lucide="ticket" class="w-3.5 h-3.5 shrink-0"></i>
               <span>Print IMAX Ticket</span>
             </button>
-            <button id="detailStoryCardBtn" type="button" class="h-9 px-4 rounded-full bg-gradient-to-r from-cinema-red/80 to-amber-500/80 hover:brightness-110 border border-cinema-gold/50 text-white text-xs font-extrabold inline-flex items-center gap-1.5 transition">
+            <button id="detailStoryCardBtn" type="button" class="h-9 px-3.5 rounded-full bg-gradient-to-r from-cinema-red/80 to-amber-500/80 hover:brightness-110 border border-cinema-gold/50 text-white text-xs font-extrabold inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 transition">
               <span>📸 Story Card</span>
             </button>
-            <button id="detailTrackEpBtn" type="button" class="hidden h-9 px-3.5 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 text-emerald-300 text-xs font-extrabold inline-flex items-center gap-1.5 transition">
+            <button id="detailTrackEpBtn" type="button" class="hidden h-9 px-3.5 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 text-emerald-300 text-xs font-extrabold inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 transition">
               <span>📺 Track Ep</span>
             </button>
-            <button id="detailSaveBtn" type="button" class="h-9 px-5 rounded-full bg-cinema-gold hover:bg-amber-400 text-obsidian-950 text-xs font-extrabold transition">
+            <button id="detailSaveBtn" type="button" class="h-9 px-4 rounded-full bg-cinema-gold hover:bg-amber-400 text-obsidian-950 text-xs font-extrabold inline-flex items-center justify-center whitespace-nowrap shrink-0 transition">
               Save Changes
             </button>
           </div>
-          <button id="detailDeleteBtn" type="button" class="h-9 px-3.5 rounded-full bg-obsidian-900 hover:bg-red-950/60 border border-red-500/30 text-red-400 text-xs font-bold transition">
+          <button id="detailDeleteBtn" type="button" class="h-9 px-3.5 rounded-full bg-obsidian-900 hover:bg-red-950/60 border border-red-500/30 text-red-400 text-xs font-bold whitespace-nowrap shrink-0 transition">
             Remove from Vault
           </button>
         </div>
@@ -5457,13 +5478,31 @@
         }
       }
 
+      function matchesArenaFormat(item, typeF) {
+        if (!typeF || typeF === 'all') return true;
+        const tRaw = (item?.type || 'movie').toLowerCase();
+        const isCartoon = tRaw === 'cartoon' || (Array.isArray(item?.genres) && item.genres.some(g => /cartoon|animation/i.test(g)) && tRaw !== 'anime');
+        const norm = tRaw === 'anime' ? 'anime' : (isCartoon ? 'cartoon' : (tRaw === 'series' || tRaw === 'tv' ? 'series' : 'movie'));
+        return norm === typeF;
+      }
+
+      function getBattlePool() {
+        const typeF = document.getElementById('battleTypeSelect')?.value || 'all';
+        const scope = document.getElementById('battleScopeSelect')?.value || 'watched';
+        return state.vault.filter(v => {
+          if (scope === 'watched' && v.status !== 'watched') return false;
+          if (scope === 'watchlist' && v.status !== 'watchlist') return false;
+          return matchesArenaFormat(v, typeF);
+        });
+      }
+
       function pickBattlePair() {
-        const watched = state.vault.filter(v => v.status === 'watched');
-        if (watched.length < 2) { battlePair = [null, null]; return; }
-        const aIdx = Math.floor(Math.random() * watched.length);
-        let bIdx = Math.floor(Math.random() * watched.length);
-        if (bIdx === aIdx) bIdx = (aIdx + 1) % watched.length;
-        battlePair = [watched[aIdx].id, watched[bIdx].id];
+        const pool = getBattlePool();
+        if (pool.length < 2) { battlePair = [null, null]; return; }
+        const aIdx = Math.floor(Math.random() * pool.length);
+        let bIdx = Math.floor(Math.random() * pool.length);
+        if (bIdx === aIdx) bIdx = (aIdx + 1) % pool.length;
+        battlePair = [pool[aIdx].id, pool[bIdx].id];
       }
 
       // =========================================================================
@@ -5517,22 +5556,34 @@
           dd.innerHTML = '';
           return;
         }
+        const typeF = document.getElementById('compareTypeSelect')?.value || 'all';
+        const scopeF = document.getElementById('compareScopeSelect')?.value || 'everything';
+        const watchedKeys = new Set(state.vault.filter(v => v.status === 'watched').map(v => (v.title || '').toLowerCase()));
         const seq = ++compareSearchSeq;
         dd.classList.remove('hidden');
-        dd.innerHTML = `<div class="p-3 text-xs text-cinema-gold animate-pulse">Searching Vault, TMDB &amp; AniList for “${escHtml(q)}”...</div>`;
+        dd.innerHTML = `<div class="p-3 text-xs text-cinema-gold animate-pulse">Searching ${scopeF === 'watched' || scopeF === 'watchlist' ? 'your Vault' : 'Vault, TMDB &amp; AniList'} for “${escHtml(q)}”...</div>`;
 
         const results = [];
         const seen = new Set();
         const addHit = (obj) => {
-          const k = `${(obj.title || '').toLowerCase()}__${obj.type}`;
-          if (!obj.title || seen.has(k)) return;
+          if (!obj?.title) return;
+          if (!matchesArenaFormat(obj, typeF)) return;
+          if (scopeF === 'unwatched' && watchedKeys.has(obj.title.toLowerCase())) return;
+          const k = `${obj.title.toLowerCase()}__${obj.type}`;
+          if (seen.has(k)) return;
           seen.add(k);
           results.push(obj);
         };
 
         // 1. Personal Vault matches
         const qLow = q.toLowerCase();
-        state.vault.filter(v => (v.title || '').toLowerCase().includes(qLow)).slice(0, 4).forEach(v => {
+        state.vault.filter(v => {
+          if (!(v.title || '').toLowerCase().includes(qLow)) return false;
+          if (scopeF === 'watched' && v.status !== 'watched') return false;
+          if (scopeF === 'watchlist' && v.status !== 'watchlist') return false;
+          if (scopeF === 'unwatched' && v.status === 'watched') return false;
+          return matchesArenaFormat(v, typeF);
+        }).slice(0, 6).forEach(v => {
           addHit({
             title: v.title,
             type: v.type || 'movie',
@@ -5552,9 +5603,10 @@
           });
         });
 
-        // 2. Live TMDB + AniList in parallel
+        // 2. Live TMDB + AniList in parallel (skip when scoped to local Vault only)
+        const allowLive = scopeF === 'everything' || scopeF === 'unwatched';
         const tmdbP = (async () => {
-          if (!state.tmdbKey) return;
+          if (!allowLive || !state.tmdbKey || typeF === 'anime') return;
           try {
             const res = await fetch(`https://api.themoviedb.org/3/search/multi?api_key=${encodeURIComponent(state.tmdbKey)}&query=${encodeURIComponent(q)}&region=IN`);
             if (!res.ok) return;
@@ -5581,6 +5633,7 @@
         })();
 
         const aniP = (async () => {
+          if (!allowLive || (typeF !== 'all' && typeF !== 'anime')) return;
           try {
             const res = await fetch('https://graphql.anilist.co', {
               method: 'POST',
@@ -5866,9 +5919,33 @@
         if (compareList.length >= 2) runWatchCompareVerdict();
       });
 
+      ['compareTypeSelect', 'compareScopeSelect'].forEach(selId => {
+        document.getElementById(selId)?.addEventListener('change', () => {
+          const v = (document.getElementById('compareSearchInput')?.value || '').trim();
+          if (v.length >= 2) searchCompareContenders(v);
+        });
+      });
+
       document.getElementById('compareAutoFillBtn')?.addEventListener('click', () => {
-        const pool = state.vault.filter(v => v.status === 'watchlist');
-        const source = pool.length >= 3 ? pool : state.vault;
+        const typeF = document.getElementById('compareTypeSelect')?.value || 'all';
+        const scopeF = document.getElementById('compareScopeSelect')?.value || 'everything';
+        let pool = state.vault.filter(v => {
+          if (!matchesArenaFormat(v, typeF)) return false;
+          if (scopeF === 'watched') return v.status === 'watched';
+          if (scopeF === 'watchlist') return v.status === 'watchlist';
+          if (scopeF === 'unwatched') return v.status !== 'watched';
+          return true;
+        });
+        if (pool.length < 2 && scopeF === 'everything') {
+          pool = state.vault.filter(v => matchesArenaFormat(v, typeF));
+        }
+        if (pool.length < 2) {
+          showToast('Need at least 2 matching titles in your Vault for that filter! ⚖️');
+          return;
+        }
+        const source = (scopeF === 'everything' && pool.filter(v => v.status === 'watchlist').length >= 3)
+          ? pool.filter(v => v.status === 'watchlist')
+          : pool;
         const shuffled = [...source].sort(() => Math.random() - 0.5).slice(0, 3);
         compareList = shuffled.map(v => ({
           title: v.title,
@@ -5923,24 +6000,30 @@
 
       function renderArenaView() {
         renderCompareSlots();
-        if (!battlePair[0] || !battlePair[1]) pickBattlePair();
+        const pool = getBattlePool();
+        const poolIds = new Set(pool.map(v => v.id));
+        if (!battlePair[0] || !battlePair[1] || !poolIds.has(battlePair[0]) || !poolIds.has(battlePair[1])) pickBattlePair();
         const a = state.vault.find(v => v.id === battlePair[0]);
         const b = state.vault.find(v => v.id === battlePair[1]);
         const pairBox = document.getElementById('battleArenaPair');
-        if (pairBox && a && b) {
-          pairBox.innerHTML = [a, b].map((item, idx) => `
-            <button type="button" data-battle-win="${item.id}" data-battle-lose="${idx === 0 ? b.id : a.id}" class="battle-pick-btn group glass-panel rounded-2xl p-3.5 text-left border border-white/10 hover:border-cinema-gold transition flex items-center gap-3.5">
-              <div class="w-20 shrink-0">${buildPosterHtml(item, false)}</div>
-              <div class="min-w-0 flex-1 space-y-1.5">
-                <div class="text-[10px] font-black uppercase tracking-wider text-cinema-gold">Tap to Crown Winner</div>
-                <div class="text-base font-extrabold text-white group-hover:text-cinema-gold transition truncate">${escHtml(item.title)}</div>
-                <div class="text-xs text-zinc-400">${item.year} • ★ ${item.rating || '—'}</div>
-                <div class="text-[11px] font-bold text-cinema-red tabular-nums">Power Elo: ${item.elo || 1200}</div>
-              </div>
-            </button>`).join('');
+        if (pairBox) {
+          if (a && b) {
+            pairBox.innerHTML = [a, b].map((item, idx) => `
+              <button type="button" data-battle-win="${item.id}" data-battle-lose="${idx === 0 ? b.id : a.id}" class="battle-pick-btn group glass-panel rounded-2xl p-3.5 text-left border border-white/10 hover:border-cinema-gold transition flex items-center gap-3.5">
+                <div class="w-20 shrink-0">${buildPosterHtml(item, false)}</div>
+                <div class="min-w-0 flex-1 space-y-1.5">
+                  <div class="text-[10px] font-black uppercase tracking-wider text-cinema-gold">Tap to Crown Winner</div>
+                  <div class="text-base font-extrabold text-white group-hover:text-cinema-gold transition truncate">${escHtml(item.title)}</div>
+                  <div class="text-xs text-zinc-400">${item.year} • ★ ${item.rating || '—'}</div>
+                  <div class="text-[11px] font-bold text-cinema-red tabular-nums">Power Elo: ${item.elo || 1200}</div>
+                </div>
+              </button>`).join('');
+          } else {
+            pairBox.innerHTML = `<div class="sm:col-span-2 rounded-2xl p-6 bg-obsidian-950/90 border border-white/10 text-center text-xs text-zinc-400">Need at least <strong>2 titles</strong> matching this filter in your Vault to start a 1v1 battle.</div>`;
+          }
         }
 
-        const top5 = [...state.vault].filter(v => v.status === 'watched').sort((x, y) => (y.elo || 1200) - (x.elo || 1200)).slice(0, 5);
+        const top5 = [...pool].sort((x, y) => (y.elo || 1200) - (x.elo || 1200)).slice(0, 5);
         const lb = document.getElementById('battleLeaderboard');
         if (lb) {
           lb.innerHTML = top5.map((v, i) => `
@@ -11940,6 +12023,79 @@
                 }
               }
             } catch (e) {}
+
+            // Jio-proof Keyless Fallback for Movies, TV & People (when TMDB is blocked on Jio/Airtel!)
+            if (!append && !hits.some(h => h.type === 'movie' || h.type === 'series' || h.type === 'person')) {
+              try {
+                const [itM, tvS, tvP] = await Promise.all([
+                  fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(cleanSearchTerm)}&media=movie&entity=movie&country=IN&limit=12`).then(r => r.ok ? r.json() : null).catch(() => null),
+                  fetch(`https://api.tvmaze.com/search/shows?q=${encodeURIComponent(cleanSearchTerm)}`).then(r => r.ok ? r.json() : []).catch(() => []),
+                  fetch(`https://api.tvmaze.com/search/people?q=${encodeURIComponent(cleanSearchTerm)}`).then(r => r.ok ? r.json() : []).catch(() => [])
+                ]);
+                (itM?.results || []).forEach((m, idx) => {
+                  const t = (m.trackName || '').trim();
+                  if (!t) return;
+                  const yr = Number((m.releaseDate || '').slice(0, 4)) || 2024;
+                  if (parsedSearchYear && Math.abs(yr - parsedSearchYear) > 1) return;
+                  const key = `${t.toLowerCase()}__movie__${yr}`;
+                  if (seen.has(key)) return;
+                  seen.add(key);
+                  hits.push({
+                    title: t,
+                    type: 'movie',
+                    year: yr,
+                    poster: m.artworkUrl100 ? m.artworkUrl100.replace(/\d+x\d+bb\./, '600x900bb.') : '',
+                    backdrop: '',
+                    genres: [m.primaryGenreName || 'Cinema'],
+                    synopsis: m.longDescription || m.shortDescription || '',
+                    runtimeHrs: m.trackTimeMillis ? Number((m.trackTimeMillis / 3600000).toFixed(1)) : 2.2,
+                    origLang: /bollywood|hindi|tamil|telugu|kannada|malayalam|indian/i.test((m.primaryGenreName || '') + ' ' + (m.longDescription || '')) ? 'hi' : 'en',
+                    pop: 95 - idx * 2
+                  });
+                });
+                (tvS || []).slice(0, 8).forEach((row, idx) => {
+                  const s = row?.show;
+                  if (!s?.name) return;
+                  const isAnim = s.type === 'Animation';
+                  const mType = isAnim ? ((s.language || '').toLowerCase() === 'japanese' ? 'anime' : 'cartoon') : 'series';
+                  const yr = Number((s.premiered || '').slice(0, 4)) || 2024;
+                  const key = `${s.name.toLowerCase()}__${mType}__${yr}`;
+                  if (seen.has(key)) return;
+                  seen.add(key);
+                  hits.push({
+                    tvmazeId: s.id,
+                    title: s.name,
+                    type: mType,
+                    year: yr,
+                    poster: (s.image?.original || s.image?.medium || '').replace(/^http:/, 'https:'),
+                    backdrop: '',
+                    genres: (s.genres || []).slice(0, 3),
+                    synopsis: (s.summary || '').replace(/<[^>]+>/g, ''),
+                    runtimeHrs: 12,
+                    origLang: (s.language || '').toLowerCase() === 'hindi' ? 'hi' : 'en',
+                    pop: 85 - idx * 2
+                  });
+                });
+                (tvP || []).slice(0, 4).forEach((row, idx) => {
+                  const p = row?.person;
+                  if (!p?.name) return;
+                  const key = `${p.name.toLowerCase()}__person__`;
+                  if (seen.has(key)) return;
+                  seen.add(key);
+                  hits.push({
+                    title: p.name,
+                    type: 'person',
+                    year: 'Actor / Creator',
+                    poster: (p.image?.medium || p.image?.original || '').replace(/^http:/, 'https:'),
+                    backdrop: '',
+                    genres: ['Acting'],
+                    synopsis: '',
+                    origLang: '',
+                    pop: 60 - idx * 3
+                  });
+                });
+              } catch (e2) {}
+            }
           }
 
           // 2. AniList GraphQL Anime Search (Full pagination for Anime & Anime Movies)
@@ -12081,6 +12237,8 @@
           if (seq !== liveDiscoverSeq) return;
           liveDiscoverMeta.loadingMore = false;
           if (!hits.length) {
+            document.getElementById('liveDiscoverBar')?.classList.add('hidden');
+            document.getElementById('liveDiscoverLoadMoreWrap')?.classList.add('hidden');
             out.innerHTML = `<div class="col-span-full text-xs text-zinc-400 py-4 text-center">No results found for “${escHtml(q)}”.</div>`;
             return;
           }
@@ -12873,7 +13031,13 @@
           }
         });
 
-        // 1v1 Battle Click
+        // 1v1 Battle Filters & Click
+        ['battleTypeSelect', 'battleScopeSelect'].forEach(selId => {
+          document.getElementById(selId)?.addEventListener('change', () => {
+            pickBattlePair();
+            renderArenaView();
+          });
+        });
         document.getElementById('nextBattleBtn')?.addEventListener('click', () => {
           pickBattlePair();
           renderArenaView();
@@ -13529,12 +13693,5 @@
         });
       })();
 </script>
-  <script>
-    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
-      });
-    }
-  </script>
 </body>
 </html>
