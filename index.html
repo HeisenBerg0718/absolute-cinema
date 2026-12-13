@@ -137,10 +137,14 @@
     .eq-bar:nth-child(2) { animation-delay: 0.15s; height: 18px; }
     .eq-bar:nth-child(3) { animation-delay: 0.3s; height: 12px; }
     .eq-bar:nth-child(4) { animation-delay: 0.45s; height: 16px; }
+    html, body { overflow-x: clip; max-width: 100%; }
   </style>
+  <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
-  <meta name="theme-color" content="#e50914" />
+  <meta name="theme-color" content="#09090d" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Absolute Cinema" />
@@ -149,10 +153,10 @@
 
   <!-- Sticky Luxury Glass Top Navigation -->
   <header class="sticky top-0 z-40 glass-nav">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2 sm:py-0 sm:h-16 flex flex-wrap sm:flex-nowrap items-center justify-between gap-x-2 gap-y-2 sm:gap-3">
       <!-- Brand (Custom Flat Vector Film-Frame & Play-Slice Lockup) -->
-      <button id="brandHomeBtn" type="button" class="flex items-center gap-2.5 shrink-0 text-left group">
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 38" class="w-10 h-[30px] shrink-0 transition-transform duration-200 group-hover:scale-105" aria-hidden="true">
+      <button id="brandHomeBtn" type="button" class="order-1 flex items-center gap-2 sm:gap-2.5 shrink-0 text-left group">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 38" class="w-8 h-6 sm:w-10 sm:h-[30px] shrink-0 transition-transform duration-200 group-hover:scale-105" aria-hidden="true">
           <rect x="1.5" y="2.5" width="23.5" height="2.3" rx="0.7" fill="#FFFFFF"/>
           <rect x="1.5" y="7.6" width="23.5" height="2.1" rx="0.5" fill="#FFFFFF"/>
           <rect x="1.5" y="28.3" width="23.5" height="2.1" rx="0.5" fill="#FFFFFF"/>
@@ -175,7 +179,7 @@
           <circle cx="25.2" cy="19" r="3.1" fill="#F5C518"/>
         </svg>
         <div class="leading-none">
-          <div class="flex items-baseline gap-1.5 font-extrabold text-[17px] sm:text-[19px] tracking-[0.06em] text-white">
+          <div class="flex items-baseline gap-1 sm:gap-1.5 font-extrabold text-[14px] sm:text-[19px] tracking-[0.05em] sm:tracking-[0.06em] text-white">
             <span class="group-hover:text-zinc-100 transition">ABSOLUTE</span>
             <span class="text-cinema-red border-b-2 border-cinema-gold pb-[1px]">CINEMA</span>
           </div>
@@ -195,31 +199,37 @@
         <button type="button" data-nav-view="music" class="nav-tab-btn px-2 py-1.5 rounded-full text-[11px] font-bold transition">Music</button>
       </nav>
 
-      <!-- Right Actions -->
-      <div class="flex items-center gap-1.5 shrink-0">
-        <div id="globalSearchWrap" class="relative block">
-          <i data-lucide="search" class="w-3.5 h-3.5 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-          <input id="globalSearchInput" type="text" autocomplete="off" placeholder="Search movies, shows, anime, actors, directors..." class="w-28 sm:w-36 xl:w-44 h-9 pl-8 pr-7 rounded-full bg-obsidian-900 border border-white/15 text-xs text-white placeholder:text-zinc-500 focus:outline-none focus:border-cinema-gold/70 transition" />
-          <button id="globalSearchClearBtn" type="button" aria-label="Clear search" class="hidden absolute right-2 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full text-zinc-400 hover:text-white text-xs items-center justify-center">&times;</button>
-          <div id="globalSearchDropdown" style="background-color:#0b0b12;box-shadow:0 28px 90px rgba(0,0,0,0.95);" class="hidden absolute right-0 top-11 w-[320px] sm:w-[440px] max-h-[75vh] overflow-y-auto bg-obsidian-950 rounded-2xl border border-cinema-gold/50 z-[90] p-3 space-y-2"></div>
-        </div>
+      <!-- Search (Row 2 full-width on mobile, inline on sm+) -->
+      <div id="globalSearchWrap" class="relative order-3 w-full sm:order-none sm:w-auto sm:ml-auto lg:ml-0">
+        <i data-lucide="search" class="w-3.5 h-3.5 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+        <input id="globalSearchInput" type="text" autocomplete="off" placeholder="Search movies, shows, anime, actors, directors..." class="w-full sm:w-36 xl:w-44 h-9 pl-8 pr-7 rounded-full bg-obsidian-900 border border-white/15 text-xs text-white placeholder:text-zinc-500 focus:outline-none focus:border-cinema-gold/70 transition" />
+        <button id="globalSearchClearBtn" type="button" aria-label="Clear search" class="hidden absolute right-2 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full text-zinc-400 hover:text-white text-xs items-center justify-center">&times;</button>
+        <div id="globalSearchDropdown" style="background-color:#0b0b12;box-shadow:0 28px 90px rgba(0,0,0,0.95);" class="hidden absolute left-0 right-0 sm:left-auto sm:right-0 top-11 sm:w-[440px] max-h-[75vh] overflow-y-auto bg-obsidian-950 rounded-2xl border border-cinema-gold/50 z-[90] p-3 space-y-2"></div>
+      </div>
 
-        <button id="openAddModalBtn" type="button" class="h-9 px-3 rounded-full bg-cinema-red hover:bg-red-500 text-white text-xs font-bold inline-flex items-center gap-1 transition shadow-md shadow-red-600/30 shrink-0">
+      <!-- Right Actions -->
+      <div class="order-2 sm:order-none flex items-center gap-1 sm:gap-1.5 shrink-0">
+        <button id="openAddModalBtn" type="button" class="h-8 px-2.5 sm:h-9 sm:px-3 rounded-full bg-cinema-red hover:bg-red-500 text-white text-xs font-bold inline-flex items-center gap-1 transition shadow-md shadow-red-600/30 shrink-0">
           <i data-lucide="plus" class="w-3.5 h-3.5"></i>
           <span class="hidden sm:inline">Add</span>
         </button>
 
-        <button id="openApiModalBtn" type="button" title="Connect free TMDB key for live HD posters & actor upcoming movies" class="h-9 px-2.5 rounded-full bg-obsidian-900 hover:bg-obsidian-800 border border-cinema-gold/35 text-cinema-gold text-xs font-bold inline-flex items-center gap-1 transition shrink-0">
+        <button id="openApiModalBtn" type="button" title="Connect free TMDB key for live HD posters & actor upcoming movies" class="h-8 px-2 sm:h-9 sm:px-2.5 rounded-full bg-obsidian-900 hover:bg-obsidian-800 border border-cinema-gold/35 text-cinema-gold text-xs font-bold inline-flex items-center gap-1 transition shrink-0">
           <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
           <span id="tmdbStatusLabel" class="hidden sm:inline">TMDB</span>
         </button>
 
-        <button id="cycleThemeBtn" type="button" title="Switch Studio Cinema Theme (Crimson / Interstellar / Dune / Matrix)" class="h-9 w-9 rounded-full bg-obsidian-900 hover:bg-obsidian-800 border border-white/10 text-cinema-gold hover:text-white inline-flex items-center justify-center transition shrink-0">
-          <i data-lucide="palette" class="w-4 h-4"></i>
+        <button id="cycleThemeBtn" type="button" title="Switch Studio Cinema Theme (Crimson / Interstellar / Dune / Matrix)" class="h-8 w-8 sm:h-9 sm:w-9 rounded-full bg-obsidian-900 hover:bg-obsidian-800 border border-white/10 text-cinema-gold hover:text-white inline-flex items-center justify-center transition shrink-0">
+          <i data-lucide="palette" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>
         </button>
 
-        <button id="openBackupModalBtn" type="button" title="Backup & Restore Vault" class="h-9 w-9 rounded-full bg-obsidian-900 hover:bg-obsidian-800 border border-white/10 text-zinc-300 hover:text-white inline-flex items-center justify-center transition shrink-0">
-          <i data-lucide="download" class="w-4 h-4"></i>
+        <button id="cloudSyncBtn" type="button" title="Google Cloud Sync (Phone ↔ Laptop)" class="h-8 px-2 sm:h-9 sm:px-2.5 rounded-full bg-obsidian-900 hover:bg-obsidian-800 border border-emerald-500/35 text-emerald-300 text-xs font-bold inline-flex items-center gap-1 transition shrink-0">
+          <span id="cloudSyncDot" class="w-2 h-2 rounded-full bg-zinc-500"></span>
+          <span id="cloudSyncLabel" class="hidden sm:inline">Sync</span>
+        </button>
+
+        <button id="openBackupModalBtn" type="button" title="Backup & Restore Vault" class="h-8 w-8 sm:h-9 sm:w-9 rounded-full bg-obsidian-900 hover:bg-obsidian-800 border border-white/10 text-zinc-300 hover:text-white inline-flex items-center justify-center transition shrink-0">
+          <i data-lucide="download" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>
         </button>
       </div>
     </div>
@@ -1721,6 +1731,19 @@
       </div>
       <p class="text-xs text-zinc-400">Export your entire watched list, ratings, quotes, and battle rankings as JSON, or restore on another device.</p>
       <div class="flex flex-col gap-2.5">
+        <div id="cloudSyncCard" class="rounded-2xl bg-obsidian-950/90 border border-emerald-500/30 p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <div class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-400">☁️ Firebase Cloud Sync</div>
+              <div id="cloudSyncStatusText" class="text-xs text-zinc-300 mt-0.5">Not signed in — sign in with Google to sync Phone ↔ Laptop live.</div>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button id="cloudSignInBtn" type="button" class="flex-1 h-9 px-3 rounded-full bg-emerald-500 hover:bg-emerald-400 text-obsidian-950 text-xs font-extrabold transition">Sign in with Google</button>
+            <button id="cloudForceSyncBtn" type="button" class="hidden flex-1 h-9 px-3 rounded-full bg-cinema-gold hover:bg-amber-400 text-obsidian-950 text-xs font-extrabold transition">Sync Now</button>
+            <button id="cloudSignOutBtn" type="button" class="hidden h-9 px-3.5 rounded-full bg-obsidian-900 border border-white/15 text-xs font-bold text-zinc-300 hover:text-white transition">Sign Out</button>
+          </div>
+        </div>
         <button id="exportVaultBtn" type="button" class="w-full h-10 rounded-full bg-cinema-gold hover:bg-amber-400 text-obsidian-950 text-xs font-extrabold transition">Download Vault JSON</button>
         <label class="w-full h-10 rounded-full bg-obsidian-900 hover:bg-obsidian-800 border border-white/15 text-white text-xs font-bold inline-flex items-center justify-center cursor-pointer transition">
           <span>Restore from JSON File</span>
@@ -2037,6 +2060,7 @@
             tmkocWatchedArcs: Array.isArray(state.tmkocWatchedArcs) ? state.tmkocWatchedArcs : []
           }));
         } catch (e) {}
+        if (typeof scheduleCloudPush === 'function') scheduleCloudPush();
       }
 
       function loadState() {
@@ -2094,14 +2118,31 @@
         return state.backdropCache[title.toLowerCase()] || '';
       }
 
-      // Live HD Poster Hydration: 100% Keyless (AniList Anime + TVMaze Series + Apple iTunes Movies) + Optional TMDB Upgrade
-      async function fetchKeylessPoster(item) {
-        const cleanTitle = item.title.replace(/\s*\(S\d+\)/i, '').trim();
-        // 1. Optional TMDB (highest priority if key is set)
-        if (state.tmdbKey) {
+      // Live HD Poster Hydration: 100% Keyless Multi-CDN (AniList + TVMaze + Apple iTunes Movie/TV + Wikipedia) + Optional TMDB Upgrade
+      async function fetchWithTimeout(url, opts = {}, ms = 4200) {
+        const ctrl = new AbortController();
+        const tid = setTimeout(() => ctrl.abort(), ms);
+        try {
+          return await fetch(url, { ...opts, signal: ctrl.signal });
+        } finally {
+          clearTimeout(tid);
+        }
+      }
+
+      async function fetchKeylessPoster(item, skipTmdb = false) {
+        const cleanTitle = (item.title || '').replace(/\s*\(S\d+\)/i, '').trim();
+        if (!cleanTitle) return null;
+
+        // 1. Optional TMDB (supports BOTH v3 API keys and v4 Bearer tokens, with fast 3.5s timeout)
+        if (state.tmdbKey && !skipTmdb) {
           try {
             const ep = item.type === 'movie' ? 'movie' : 'tv';
-            const res = await fetch(`https://api.themoviedb.org/3/search/${ep}?api_key=${encodeURIComponent(state.tmdbKey)}&query=${encodeURIComponent(cleanTitle)}`);
+            const isV4 = state.tmdbKey.length > 50 || state.tmdbKey.startsWith('eyJ');
+            const tUrl = isV4
+              ? `https://api.themoviedb.org/3/search/${ep}?query=${encodeURIComponent(cleanTitle)}`
+              : `https://api.themoviedb.org/3/search/${ep}?api_key=${encodeURIComponent(state.tmdbKey)}&query=${encodeURIComponent(cleanTitle)}`;
+            const tOpts = isV4 ? { headers: { Authorization: `Bearer ${state.tmdbKey}`, Accept: 'application/json' } } : {};
+            const res = await fetchWithTimeout(tUrl, tOpts, 3500);
             if (res.ok) {
               const json = await res.json();
               const hit = json?.results?.[0];
@@ -2115,15 +2156,15 @@
           } catch (e) {}
         }
 
-        // 2. Anime -> AniList GraphQL (fast, keyless, CORS-enabled, HD cover + banner)
+        // 2. Anime -> AniList GraphQL + Jikan fallback
         if (item.type === 'anime') {
           try {
             const gql = `query ($search: String) { Media(search: $search, type: ANIME) { coverImage { extraLarge large } bannerImage } }`;
-            const res = await fetch('https://graphql.anilist.co', {
+            const res = await fetchWithTimeout('https://graphql.anilist.co', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
               body: JSON.stringify({ query: gql, variables: { search: cleanTitle } })
-            });
+            }, 4500);
             if (res.ok) {
               const json = await res.json();
               const media = json?.data?.Media;
@@ -2131,9 +2172,8 @@
               if (poster) return { poster, backdrop: media?.bannerImage || '' };
             }
           } catch (e) {}
-          // Fallback to Jikan
           try {
-            const res = await fetch(`https://api.jikan.moe/v4/anime?q=${encodeURIComponent(cleanTitle)}&limit=1`);
+            const res = await fetchWithTimeout(`https://api.jikan.moe/v4/anime?q=${encodeURIComponent(cleanTitle)}&limit=1`, {}, 4500);
             if (res.ok) {
               const json = await res.json();
               const poster = json?.data?.[0]?.images?.jpg?.large_image_url || json?.data?.[0]?.images?.jpg?.image_url || '';
@@ -2142,22 +2182,47 @@
           } catch (e) {}
         }
 
-        // 3. TV Series -> TVMaze (100% keyless, CORS-enabled, official HD posters)
-        if (item.type === 'series') {
+        // 3. TV Series / Cartoons -> TVMaze primary (+ official HD widescreen background via /images!) + Apple iTunes TV fallback
+        if (item.type === 'series' || item.type === 'cartoon') {
           try {
-            const res = await fetch(`https://api.tvmaze.com/singlesearch/shows?q=${encodeURIComponent(cleanTitle)}`);
+            const res = await fetchWithTimeout(`https://api.tvmaze.com/singlesearch/shows?q=${encodeURIComponent(cleanTitle)}`, {}, 4000);
             if (res.ok) {
               const json = await res.json();
-              const poster = json?.image?.original || json?.image?.medium || '';
-              if (poster) return { poster: poster.replace(/^http:/, 'https:'), backdrop: '' };
+              const poster = (json?.image?.original || json?.image?.medium || '').replace(/^http:/, 'https:');
+              let backdrop = '';
+              if (json?.id) {
+                try {
+                  const imgRes = await fetchWithTimeout(`https://api.tvmaze.com/shows/${json.id}/images`, {}, 3500);
+                  if (imgRes.ok) {
+                    const imgs = await imgRes.json();
+                    const bgObj = (imgs || []).find(im => im.type === 'background' && im.resolutions?.original?.url)
+                      || (imgs || []).find(im => im.type === 'banner' && im.resolutions?.original?.url);
+                    if (bgObj?.resolutions?.original?.url) backdrop = bgObj.resolutions.original.url.replace(/^http:/, 'https:');
+                  }
+                } catch (e) {}
+              }
+              if (poster || backdrop) return { poster, backdrop };
+            }
+          } catch (e) {}
+          try {
+            const res = await fetchWithTimeout(`https://itunes.apple.com/search?term=${encodeURIComponent(cleanTitle)}&media=tvShow&entity=tvSeason&limit=6`, {}, 4500);
+            if (res.ok) {
+              const json = await res.json();
+              const results = json?.results || [];
+              const qLow = cleanTitle.toLowerCase();
+              const exact = results.find(r => (r.artistName || '').toLowerCase() === qLow || (r.collectionName || '').toLowerCase().startsWith(qLow)) || results[0];
+              if (exact?.artworkUrl100) {
+                const hdPoster = exact.artworkUrl100.replace(/\d+x\d+bb\./, '600x900bb.');
+                return { poster: hdPoster, backdrop: '' };
+              }
             }
           } catch (e) {}
         }
 
-        // 4. Movies -> Apple iTunes Search API (100% keyless, CORS-enabled, official Apple TV HD posters)
+        // 4. Movies -> Apple iTunes Search API (official Apple TV HD posters)
         if (item.type === 'movie') {
           try {
-            const res = await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(cleanTitle)}&media=movie&entity=movie&limit=5`);
+            const res = await fetchWithTimeout(`https://itunes.apple.com/search?term=${encodeURIComponent(cleanTitle)}&media=movie&entity=movie&limit=5`, {}, 4500);
             if (res.ok) {
               const json = await res.json();
               const results = json?.results || [];
@@ -2169,12 +2234,51 @@
             }
           } catch (e) {}
         }
+
+        // 5. Universal Wikipedia Thumbnail Fallback (works for every classic/modern show & movie)
+        try {
+          const wikiSuffix = item.type === 'series' ? ' (TV series)' : '';
+          const res = await fetchWithTimeout(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(cleanTitle.replace(/\s+/g, '_') + wikiSuffix)}`, {}, 3500);
+          if (res.ok) {
+            const json = await res.json();
+            const img = json?.originalimage?.source || json?.thumbnail?.source || '';
+            if (img) return { poster: img, backdrop: '' };
+          }
+        } catch (e) {}
         return null;
       }
 
+      // Auto-heal broken posters (e.g. if image.tmdb.org is throttled/blocked on an ISP) by falling back to non-TMDB CDNs
+      window.__healBrokenPoster = async function(imgEl) {
+        if (!imgEl || imgEl.dataset.healed === '1') {
+          if (imgEl) imgEl.style.display = 'none';
+          const fb = imgEl?.parentElement?.querySelector('.steelbook-fallback-title');
+          if (fb) fb.classList.remove('hidden');
+          return;
+        }
+        imgEl.dataset.healed = '1';
+        const title = imgEl.dataset.posterTitle || '';
+        const type = imgEl.dataset.posterType || 'series';
+        if (!title) { imgEl.style.display = 'none'; return; }
+        try {
+          const alt = await fetchKeylessPoster({ title, type }, true);
+          if (alt?.poster && alt.poster !== imgEl.src) {
+            state.posterCache[title.toLowerCase()] = alt.poster;
+            saveState();
+            imgEl.src = alt.poster;
+            return;
+          }
+        } catch (e) {}
+        imgEl.style.display = 'none';
+        const fb = imgEl.parentElement?.querySelector('.steelbook-fallback-title');
+        if (fb) fb.classList.remove('hidden');
+      };
+
       async function hydrateLivePosters() {
         const allTitles = [...state.vault, ...CURATED_RECOMMENDATIONS];
-        const missing = allTitles.filter(t => !getPosterUrl(t.title));
+        const missing = allTitles
+          .filter(t => !getPosterUrl(t.title) || ((state.tmdbKey || t.type === 'series' || t.type === 'anime') && !getBackdropUrl(t.title)))
+          .sort((a, b) => (b.rating || 0) - (a.rating || 0));
         if (!missing.length) return;
 
         // Fetch in small parallel batches of 4 and progressively re-render as posters arrive!
@@ -2420,7 +2524,11 @@
 
         const artLayer = posterUrl
           ? `<div class="absolute inset-0 bg-gradient-to-br ${pal} steelbook-grain"></div>
-             <img src="${posterUrl}" alt="${escHtml(item.title)}" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.display='none'" class="absolute inset-0 w-full h-full object-cover" />
+             <img src="${posterUrl}" data-poster-title="${escHtml(item.title)}" data-poster-type="${escHtml(item.type || 'movie')}" alt="${escHtml(item.title)}" referrerpolicy="no-referrer" loading="lazy" onerror="window.__healBrokenPoster && window.__healBrokenPoster(this)" class="absolute inset-0 w-full h-full object-cover" />
+             <div class="steelbook-fallback-title hidden absolute inset-x-3 top-1/2 -translate-y-1/2 text-center pointer-events-none px-1">
+               <div class="text-[9px] uppercase tracking-[0.25em] text-cinema-gold/80 font-bold mb-1">${escHtml(item.type)} • ${item.year}</div>
+               <div class="font-cinema text-2xl sm:text-3xl text-white/95 leading-[0.95] drop-shadow-lg">${escHtml(item.title)}</div>
+             </div>
              <div class="absolute inset-0 bg-gradient-to-t from-obsidian-950 via-black/15 to-black/25"></div>`
           : `<div class="absolute inset-0 bg-gradient-to-br ${pal} steelbook-grain"></div>
              <div class="absolute inset-0 bg-gradient-to-t from-obsidian-950 via-transparent to-black/30"></div>
@@ -2479,7 +2587,10 @@
 
         const bg = getBackdropUrl(item.title) || HERO_FALLBACK_IMG;
         const img = document.getElementById('heroBackdropImg');
-        if (img && img.src !== bg) img.src = bg;
+        if (img) {
+          img.onerror = () => { if (img.src !== HERO_FALLBACK_IMG) img.src = HERO_FALLBACK_IMG; };
+          if (img.src !== bg) img.src = bg;
+        }
 
         document.getElementById('heroTypeBadge').textContent = `${item.type.toUpperCase()} • HALL OF FAME`;
         document.getElementById('heroRatingPill').textContent = item.rating > 0 ? `★ ${item.rating} / 10` : 'WATCHLIST';
@@ -12971,10 +13082,207 @@
         });
       }
 
+      // === FIREBASE CLOUD SYNC ENGINE (Phone <-> Laptop Real-Time Sync) ===
+      const FIREBASE_CONFIG = {
+        apiKey: "AIzaSyBCxYxysQUi4gV-RnTNZ175M2IQT-5TaTg",
+        authDomain: "absolute-cinema-2b554.firebaseapp.com",
+        projectId: "absolute-cinema-2b554",
+        storageBucket: "absolute-cinema-2b554.firebasestorage.app",
+        messagingSenderId: "908627190988",
+        appId: "1:908627190988:web:c228fedf5209647247ce69",
+        measurementId: "G-WTLRRR7HDB"
+      };
+      const CLOUD_CLIENT_ID = 'ac_' + Math.random().toString(36).slice(2, 10);
+      let fbAuth = null;
+      let fbDb = null;
+      let fbUser = null;
+      let fbUnsub = null;
+      let cloudPushTimer = null;
+      let suppressCloudPush = false;
+
+      function buildCloudPayload() {
+        return {
+          clientId: CLOUD_CLIENT_ID,
+          updatedAt: Date.now(),
+          tmdbKey: state.tmdbKey || '',
+          ytApiKey: state.ytApiKey || '',
+          geminiApiKey: state.geminiApiKey || '',
+          aiAccurateMode: state.aiAccurateMode !== false,
+          cinemaTheme: state.cinemaTheme || 'crimson',
+          arcadeBest: Number.isInteger(state.arcadeBest) ? state.arcadeBest : 0,
+          vault: Array.isArray(state.vault) ? state.vault : [],
+          collections: Array.isArray(state.collections) ? state.collections : [],
+          hypeRadar: Array.isArray(state.hypeRadar) ? state.hypeRadar : [],
+          moodLists: Array.isArray(state.moodLists) ? state.moodLists : [],
+          extraQuotes: Array.isArray(state.extraQuotes) ? state.extraQuotes : [],
+          continueWatching: Array.isArray(state.continueWatching) ? state.continueWatching : [],
+          favoriteSongs: Array.isArray(state.favoriteSongs) ? state.favoriteSongs : [],
+          songRatings: state.songRatings && typeof state.songRatings === 'object' ? state.songRatings : {},
+          pinnedSongVideos: state.pinnedSongVideos && typeof state.pinnedSongVideos === 'object' ? state.pinnedSongVideos : {},
+          audioEq: state.audioEq && typeof state.audioEq === 'object' ? state.audioEq : null,
+          favoriteCharacters: Array.isArray(state.favoriteCharacters) ? state.favoriteCharacters : [],
+          tmkocWatchedArcs: Array.isArray(state.tmkocWatchedArcs) ? state.tmkocWatchedArcs : []
+        };
+      }
+
+      function applyCloudPayload(p) {
+        if (!p || typeof p !== 'object') return;
+        suppressCloudPush = true;
+        try {
+          if (typeof p.tmdbKey === 'string') state.tmdbKey = p.tmdbKey;
+          if (typeof p.ytApiKey === 'string') state.ytApiKey = p.ytApiKey;
+          if (typeof p.geminiApiKey === 'string') state.geminiApiKey = p.geminiApiKey;
+          if (typeof p.aiAccurateMode === 'boolean') state.aiAccurateMode = p.aiAccurateMode;
+          if (typeof p.cinemaTheme === 'string') { state.cinemaTheme = p.cinemaTheme; applyCinemaTheme(); }
+          if (Number.isInteger(p.arcadeBest)) state.arcadeBest = p.arcadeBest;
+          if (Array.isArray(p.vault) && p.vault.length) state.vault = p.vault;
+          if (Array.isArray(p.collections) && p.collections.length) state.collections = p.collections;
+          if (Array.isArray(p.hypeRadar) && p.hypeRadar.length) state.hypeRadar = p.hypeRadar;
+          if (Array.isArray(p.moodLists) && p.moodLists.length) state.moodLists = p.moodLists;
+          if (Array.isArray(p.extraQuotes)) state.extraQuotes = p.extraQuotes;
+          if (Array.isArray(p.continueWatching)) state.continueWatching = p.continueWatching;
+          if (Array.isArray(p.favoriteSongs)) state.favoriteSongs = p.favoriteSongs;
+          if (p.songRatings && typeof p.songRatings === 'object') state.songRatings = p.songRatings;
+          if (p.pinnedSongVideos && typeof p.pinnedSongVideos === 'object') state.pinnedSongVideos = p.pinnedSongVideos;
+          if (p.audioEq && typeof p.audioEq === 'object') state.audioEq = p.audioEq;
+          if (Array.isArray(p.favoriteCharacters)) state.favoriteCharacters = p.favoriteCharacters;
+          if (Array.isArray(p.tmkocWatchedArcs)) state.tmkocWatchedArcs = p.tmkocWatchedArcs;
+          saveState();
+          renderActiveView();
+          renderHero();
+          if (typeof updateCinemaAiBadge === 'function') updateCinemaAiBadge();
+          hydrateLivePosters();
+        } finally {
+          suppressCloudPush = false;
+        }
+      }
+
+      function updateCloudSyncUI(statusMsg) {
+        const dot = document.getElementById('cloudSyncDot');
+        const lbl = document.getElementById('cloudSyncLabel');
+        const txt = document.getElementById('cloudSyncStatusText');
+        const inBtn = document.getElementById('cloudSignInBtn');
+        const forceBtn = document.getElementById('cloudForceSyncBtn');
+        const outBtn = document.getElementById('cloudSignOutBtn');
+        if (fbUser) {
+          if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]';
+          if (lbl) lbl.textContent = 'Synced ✓';
+          if (txt) txt.textContent = statusMsg || `Signed in as ${fbUser.email || fbUser.displayName || 'Google User'} — live sync active.`;
+          inBtn?.classList.add('hidden');
+          forceBtn?.classList.remove('hidden');
+          outBtn?.classList.remove('hidden');
+        } else {
+          if (dot) dot.className = 'w-2 h-2 rounded-full bg-zinc-500';
+          if (lbl) lbl.textContent = 'Sync';
+          if (txt) txt.textContent = statusMsg || 'Not signed in — sign in with Google to sync Phone ↔ Laptop live.';
+          inBtn?.classList.remove('hidden');
+          forceBtn?.classList.add('hidden');
+          outBtn?.classList.add('hidden');
+        }
+      }
+
+      async function pushStateToCloud(showConfirm = false) {
+        if (!fbDb || !fbUser || suppressCloudPush) return;
+        try {
+          const ref = fbDb.collection('users').doc(fbUser.uid).collection('vault').doc('main');
+          await ref.set(buildCloudPayload(), { merge: true });
+          const ts = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+          updateCloudSyncUI(`Synced as ${fbUser.email || 'Google'} at ${ts} ✓`);
+          if (showConfirm) showToast('☁️ Vault synced to Firebase Cloud!');
+        } catch (err) {
+          if (showConfirm) showToast('Cloud sync failed — check internet or Firestore Rules.');
+        }
+      }
+
+      function scheduleCloudPush() {
+        if (!fbDb || !fbUser || suppressCloudPush) return;
+        if (cloudPushTimer) clearTimeout(cloudPushTimer);
+        cloudPushTimer = setTimeout(() => pushStateToCloud(false), 900);
+      }
+
+      function startCloudListener(user) {
+        if (fbUnsub) { try { fbUnsub(); } catch (e) {} fbUnsub = null; }
+        if (!fbDb || !user) return;
+        const ref = fbDb.collection('users').doc(user.uid).collection('vault').doc('main');
+        let firstLoad = true;
+        fbUnsub = ref.onSnapshot(snap => {
+          if (snap.exists) {
+            const data = snap.data();
+            if (data && data.clientId !== CLOUD_CLIENT_ID) {
+              applyCloudPayload(data);
+              const ts = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+              updateCloudSyncUI(`Synced as ${user.email || 'Google'} at ${ts} ✓`);
+              if (firstLoad) showToast('☁️ Cloud Vault loaded & synced!');
+            } else {
+              updateCloudSyncUI(`Signed in as ${user.email || 'Google'} — live sync active ✓`);
+            }
+          } else if (firstLoad) {
+            pushStateToCloud(true);
+          }
+          firstLoad = false;
+        }, err => {
+          updateCloudSyncUI('Cloud sync offline — using local Vault.');
+        });
+      }
+
+      async function triggerGoogleCloudSignIn() {
+        if (!fbAuth) { showToast('Cloud Sync requires internet — try again online.'); return; }
+        const provider = new window.firebase.auth.GoogleAuthProvider();
+        try {
+          await fbAuth.signInWithPopup(provider);
+        } catch (err) {
+          if (err && (err.code === 'auth/popup-blocked' || err.code === 'auth/operation-not-supported-in-this-environment')) {
+            try { await fbAuth.signInWithRedirect(provider); } catch (e2) { showToast('Sign-in cancelled or blocked.'); }
+          } else if (err && err.code !== 'auth/popup-closed-by-user') {
+            showToast(`Sign-in error: ${err.code || 'check authorized domain'}`);
+          }
+        }
+      }
+
+      function initFirebaseCloudSync() {
+        document.getElementById('cloudSyncBtn')?.addEventListener('click', () => {
+          if (!fbUser && fbAuth) {
+            triggerGoogleCloudSignIn();
+          } else {
+            const bkM = document.getElementById('backupModal');
+            bkM?.classList.remove('hidden');
+            bkM?.classList.add('flex');
+          }
+        });
+        document.getElementById('cloudSignInBtn')?.addEventListener('click', triggerGoogleCloudSignIn);
+        document.getElementById('cloudForceSyncBtn')?.addEventListener('click', () => pushStateToCloud(true));
+        document.getElementById('cloudSignOutBtn')?.addEventListener('click', async () => {
+          if (fbUnsub) { try { fbUnsub(); } catch (e) {} fbUnsub = null; }
+          if (fbAuth) await fbAuth.signOut().catch(() => {});
+          fbUser = null;
+          updateCloudSyncUI();
+          showToast('Signed out of Cloud Sync (local Vault kept).');
+        });
+
+        try {
+          if (typeof window.firebase === 'undefined') {
+            updateCloudSyncUI('Offline mode — local Vault active.');
+            return;
+          }
+          if (!window.firebase.apps.length) window.firebase.initializeApp(FIREBASE_CONFIG);
+          fbAuth = window.firebase.auth();
+          fbDb = window.firebase.firestore();
+          fbAuth.onAuthStateChanged(user => {
+            fbUser = user || null;
+            updateCloudSyncUI();
+            if (fbUser) startCloudListener(fbUser);
+            else if (fbUnsub) { try { fbUnsub(); } catch (e) {} fbUnsub = null; }
+          });
+        } catch (err) {
+          updateCloudSyncUI('Offline mode — local Vault active.');
+        }
+      }
+
       document.addEventListener('DOMContentLoaded', () => {
         loadState();
         applyCinemaTheme();
         bindEvents();
+        initFirebaseCloudSync();
         switchView('vault');
         updateDoomsdayCountdown();
         setInterval(updateDoomsdayCountdown, 1000);
