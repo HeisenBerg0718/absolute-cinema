@@ -142,6 +142,7 @@
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <link rel="manifest" href="./manifest.json" />
 </head>
 <body class="min-h-screen antialiased selection:bg-cinema-red/40 selection:text-white">
 
@@ -177,7 +178,7 @@
             <span class="group-hover:text-zinc-100 transition">ABSOLUTE</span>
             <span class="text-cinema-red border-b-2 border-cinema-gold pb-[1px]">CINEMA</span>
           </div>
-          <div class="text-[8.5px] uppercase tracking-[0.22em] text-zinc-400 font-semibold hidden sm:block mt-0.5">Personal Film • TV • Anime Vault</div>
+          <div class="text-[8.5px] uppercase tracking-[0.22em] text-zinc-400 font-semibold hidden sm:block mt-0.5">Personal Film • TV • Anime Vault • v21</div>
         </div>
       </button>
 
@@ -2192,8 +2193,8 @@
         const cleanTitle = (item.title || '').replace(/\s*\(S\d+\)/i, '').trim();
         if (!cleanTitle) return null;
 
-        // 1. Optional TMDB (supports BOTH v3 API keys and v4 Bearer tokens, with fast 3.5s timeout)
-        if (state.tmdbKey && !skipTmdb) {
+        // 1. Optional TMDB (supports BOTH v3 API keys and v4 Bearer tokens, with fast circuit-breaker if ISP blocks TMDB)
+        if (state.tmdbKey && !skipTmdb && !window.__tmdbApiBlocked && !window.__tmdbImageBlocked) {
           try {
             const ep = item.type === 'movie' ? 'movie' : 'tv';
             const isV4 = state.tmdbKey.length > 50 || state.tmdbKey.startsWith('eyJ');
@@ -2201,7 +2202,7 @@
               ? `https://api.themoviedb.org/3/search/${ep}?query=${encodeURIComponent(cleanTitle)}`
               : `https://api.themoviedb.org/3/search/${ep}?api_key=${encodeURIComponent(state.tmdbKey)}&query=${encodeURIComponent(cleanTitle)}`;
             const tOpts = isV4 ? { headers: { Authorization: `Bearer ${state.tmdbKey}`, Accept: 'application/json' } } : {};
-            const res = await fetchWithTimeout(tUrl, tOpts, 3500);
+            const res = await fetchWithTimeout(tUrl, tOpts, 3000);
             if (res.ok) {
               const json = await res.json();
               const hit = json?.results?.[0];
@@ -2212,7 +2213,9 @@
                 };
               }
             }
-          } catch (e) {}
+          } catch (e) {
+            window.__tmdbApiBlocked = true;
+          }
         }
 
         // 2. Anime -> AniList GraphQL + Jikan fallback
@@ -2304,6 +2307,17 @@
             if (img) return { poster: img, backdrop: '' };
           }
         } catch (e) {}
+        // 6. Wikipedia Search API fallback (catches alternate subtitles / 2026 upcoming titles)
+        try {
+          const qWiki = cleanTitle + (item.type === 'series' ? ' TV series' : (item.type === 'anime' ? ' anime' : ' film'));
+          const res = await fetchWithTimeout(`https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(qWiki)}&gsrlimit=2&prop=pageimages&pithumbsize=500&format=json&origin=*`, {}, 4000);
+          if (res.ok) {
+            const json = await res.json();
+            const pages = Object.values(json?.query?.pages || {});
+            const withThumb = pages.find(p => p?.thumbnail?.source);
+            if (withThumb?.thumbnail?.source) return { poster: withThumb.thumbnail.source, backdrop: '' };
+          }
+        } catch (e) {}
         return null;
       }
 
@@ -2315,6 +2329,7 @@
           if (fb) fb.classList.remove('hidden');
           return;
         }
+        if ((imgEl.src || '').includes('image.tmdb.org')) window.__tmdbImageBlocked = true;
         imgEl.dataset.healed = '1';
         const title = imgEl.dataset.posterTitle || '';
         const type = imgEl.dataset.posterType || 'series';
@@ -13030,9 +13045,13 @@
               clearInterval(rouletteSpinTimer);
               rouletteSpinTimer = null;
               const inVault = state.vault.some(v => v.title.toLowerCase() === winKey);
+              const winPoster = win.poster || getPosterUrl(win.title) || '';
+              if (winPoster) win.poster = winPoster;
               box.innerHTML = `
                 <div class="flex flex-col sm:flex-row items-center gap-4 text-left w-full">
-                  ${win.poster ? `<img src="${win.poster}" alt="${escHtml(win.title)}" referrerpolicy="no-referrer" class="w-20 h-28 rounded-xl object-cover border border-cinema-gold/40 shadow-lg shrink-0" />` : `<div class="w-20 h-28 rounded-xl bg-obsidian-900 border border-white/15 flex items-center justify-center text-3xl shrink-0">${win.type === 'anime' ? '⛩️' : (win.type === 'cartoon' ? '🎨' : (win.type === 'series' ? '📺' : '🎬'))}</div>`}
+                  <div id="roulettePosterWrap" class="w-20 h-28 rounded-xl overflow-hidden bg-obsidian-900 border ${winPoster ? 'border-cinema-gold/40 shadow-lg' : 'border-white/15'} flex items-center justify-center text-3xl shrink-0">
+                    ${winPoster ? `<img src="${winPoster}" alt="${escHtml(win.title)}" data-poster-title="${escHtml(win.title)}" data-poster-type="${escHtml(win.type || 'movie')}" referrerpolicy="no-referrer" onerror="window.__healBrokenPoster && window.__healBrokenPoster(this)" class="w-full h-full object-cover" />` : `${win.type === 'anime' ? '⛩️' : (win.type === 'cartoon' ? '🎨' : (win.type === 'series' ? '📺' : '🎬'))}`}
+                  </div>
                   <div class="min-w-0 flex-1 space-y-1.5 text-center sm:text-left">
                     <div class="flex flex-wrap items-center justify-center sm:justify-start gap-1.5">
                       <span class="px-2 py-0.5 rounded-full text-[10px] font-black uppercase bg-cinema-red text-white">Tonight's Pick</span>
@@ -13049,6 +13068,20 @@
                 </div>`;
               updateRouletteDeckBadge();
               if (reshuffled) showToast('Every title in this category was spun — deck automatically reshuffled! 🎲');
+              if (!winPoster && typeof fetchKeylessPoster === 'function') {
+                fetchKeylessPoster(win).then(live => {
+                  if (!live?.poster || window._lastRouletteWin !== win) return;
+                  win.poster = live.poster;
+                  state.posterCache[winKey] = live.poster;
+                  if (live.backdrop && !state.backdropCache[winKey]) state.backdropCache[winKey] = live.backdrop;
+                  try { saveState(); } catch (e) {}
+                  const pw = document.getElementById('roulettePosterWrap');
+                  if (pw) {
+                    pw.className = 'w-20 h-28 rounded-xl overflow-hidden bg-obsidian-900 border border-cinema-gold/40 shadow-lg flex items-center justify-center text-3xl shrink-0';
+                    pw.innerHTML = `<img src="${live.poster}" alt="${escHtml(win.title)}" data-poster-title="${escHtml(win.title)}" data-poster-type="${escHtml(win.type || 'movie')}" referrerpolicy="no-referrer" onerror="window.__healBrokenPoster && window.__healBrokenPoster(this)" class="w-full h-full object-cover" />`;
+                  }
+                }).catch(() => {});
+              }
             }
           }, 75);
         });
@@ -13731,6 +13764,13 @@
           }, { passive: false });
         });
       })();
+</script>
+<script>
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
+    .then(reg => { try { reg.update(); } catch (e) {} })
+    .catch(() => {});
+}
 </script>
 </body>
 </html>
