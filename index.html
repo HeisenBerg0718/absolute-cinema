@@ -5529,7 +5529,7 @@
           if (item) {
             slots.push(`<div class="relative rounded-2xl p-2.5 bg-obsidian-950 border border-cinema-gold/30 flex items-center gap-2.5">
               <div class="w-12 h-16 rounded-lg overflow-hidden bg-obsidian-900 border border-white/10 shrink-0 flex items-center justify-center text-sm">
-                ${item.poster ? `<img src="${item.poster}" alt="${escHtml(item.title)}" referrerpolicy="no-referrer" class="w-full h-full object-cover" />` : '🎬'}
+                ${(item.poster || getPosterUrl(item.title)) ? `<img src="${item.poster || getPosterUrl(item.title)}" alt="${escHtml(item.title)}" data-poster-title="${escHtml(item.title)}" data-poster-type="${escHtml(item.type || 'movie')}" referrerpolicy="no-referrer" onerror="window.__healBrokenPoster && window.__healBrokenPoster(this)" class="w-full h-full object-cover" />` : '🎬'}
               </div>
               <div class="min-w-0 flex-1 pr-5">
                 <div class="text-[9px] font-black uppercase tracking-wider text-cinema-gold">${escHtml((item.type || 'movie').toUpperCase())} • ${item.year || '—'}</div>
@@ -5588,8 +5588,8 @@
             title: v.title,
             type: v.type || 'movie',
             year: v.year || 2024,
-            poster: v.poster || '',
-            backdrop: v.backdrop || '',
+            poster: v.poster || getPosterUrl(v.title) || '',
+            backdrop: v.backdrop || getBackdropUrl(v.title) || '',
             genres: Array.isArray(v.genres) ? v.genres : [],
             runtimeHrs: v.runtimeHrs || (v.type === 'movie' ? 2.2 : 12),
             director: v.director || '',
@@ -5688,26 +5688,45 @@
       }
 
       async function enrichCompareContender(item) {
-        if (!item || item._compareEnriched) return;
-        item._compareEnriched = true;
-        if (state.tmdbKey && item.tmdbId && item.tmdbMediaType) {
-          try {
-            const res = await fetch(`https://api.themoviedb.org/3/${item.tmdbMediaType}/${item.tmdbId}?api_key=${encodeURIComponent(state.tmdbKey)}&append_to_response=credits`);
-            if (res.ok) {
-              const d = await res.json();
-              if (d.runtime) item.runtimeHrs = Math.round((d.runtime / 60) * 10) / 10;
-              if (d.number_of_episodes) {
-                item.episodes = d.number_of_episodes;
-                item.seasons = d.number_of_seasons || 1;
-                const epMin = (Array.isArray(d.episode_run_time) && d.episode_run_time[0]) || 42;
-                item.runtimeHrs = Math.round(((d.number_of_episodes * epMin) / 60) * 10) / 10;
+        if (!item) return;
+        if (!item.poster) item.poster = getPosterUrl(item.title) || '';
+        if (!item._compareEnriched) {
+          item._compareEnriched = true;
+          if (state.tmdbKey && item.tmdbId && item.tmdbMediaType) {
+            try {
+              const res = await fetch(`https://api.themoviedb.org/3/${item.tmdbMediaType}/${item.tmdbId}?api_key=${encodeURIComponent(state.tmdbKey)}&append_to_response=credits`);
+              if (res.ok) {
+                const d = await res.json();
+                if (!item.poster && d.poster_path) item.poster = `https://image.tmdb.org/t/p/w500${d.poster_path}`;
+                if (!item.backdrop && d.backdrop_path) item.backdrop = `https://image.tmdb.org/t/p/w1280${d.backdrop_path}`;
+                if (d.runtime) item.runtimeHrs = Math.round((d.runtime / 60) * 10) / 10;
+                if (d.number_of_episodes) {
+                  item.episodes = d.number_of_episodes;
+                  item.seasons = d.number_of_seasons || 1;
+                  const epMin = (Array.isArray(d.episode_run_time) && d.episode_run_time[0]) || 42;
+                  item.runtimeHrs = Math.round(((d.number_of_episodes * epMin) / 60) * 10) / 10;
+                }
+                if (Array.isArray(d.genres) && d.genres.length) item.genres = d.genres.map(g => g.name).slice(0, 3);
+                if (d.vote_average) item.audienceScore = Number(d.vote_average.toFixed(1));
+                if (d.vote_count) item.voteCount = d.vote_count;
+                if (d.overview && !item.synopsis) item.synopsis = d.overview;
+                const dir = (d.credits?.crew || []).find(c => c.job === 'Director')?.name || (d.created_by || [])[0]?.name || '';
+                if (dir) item.director = dir;
               }
-              if (Array.isArray(d.genres) && d.genres.length) item.genres = d.genres.map(g => g.name).slice(0, 3);
-              if (d.vote_average) item.audienceScore = Number(d.vote_average.toFixed(1));
-              if (d.vote_count) item.voteCount = d.vote_count;
-              if (d.overview && !item.synopsis) item.synopsis = d.overview;
-              const dir = (d.credits?.crew || []).find(c => c.job === 'Director')?.name || (d.created_by || [])[0]?.name || '';
-              if (dir) item.director = dir;
+            } catch (e) {}
+          }
+        }
+        if (!item.poster && typeof fetchKeylessPoster === 'function') {
+          try {
+            const live = await fetchKeylessPoster(item);
+            if (live?.poster) {
+              item.poster = live.poster;
+              state.posterCache[item.title.toLowerCase()] = live.poster;
+              try { saveState(); } catch (e) {}
+              if (!item.backdrop && live.backdrop) {
+                item.backdrop = live.backdrop;
+                state.backdropCache[item.title.toLowerCase()] = live.backdrop;
+              }
             }
           } catch (e) {}
         }
@@ -5724,6 +5743,7 @@
         wrap.innerHTML = `<div class="py-8 text-center text-xs text-cinema-gold animate-pulse">Analyzing runtime, audience consensus &amp; your Taste DNA across ${compareList.length} titles...</div>`;
 
         await Promise.all(compareList.map(enrichCompareContender));
+        renderCompareSlots();
 
         // Build Jay's live Taste DNA profile from watched/highly-rated vault items
         const genreWeights = {};
@@ -5815,7 +5835,7 @@
           <div class="rounded-3xl p-5 bg-gradient-to-br from-cinema-gold/15 via-obsidian-950 to-cinema-red/10 border border-cinema-gold/50 shadow-xl">
             <div class="flex flex-col sm:flex-row gap-5 items-start">
               <div class="w-24 sm:w-28 aspect-[2/3] rounded-2xl overflow-hidden bg-obsidian-900 border-2 border-cinema-gold/70 shadow-lg shrink-0 flex items-center justify-center text-2xl">
-                ${win.item.poster ? `<img src="${win.item.poster}" alt="${escHtml(win.item.title)}" referrerpolicy="no-referrer" class="w-full h-full object-cover" />` : '🏆'}
+                ${(win.item.poster || getPosterUrl(win.item.title)) ? `<img src="${win.item.poster || getPosterUrl(win.item.title)}" alt="${escHtml(win.item.title)}" data-poster-title="${escHtml(win.item.title)}" data-poster-type="${escHtml(win.item.type || 'movie')}" referrerpolicy="no-referrer" onerror="window.__healBrokenPoster && window.__healBrokenPoster(this)" class="w-full h-full object-cover" />` : '🏆'}
               </div>
               <div class="min-w-0 flex-1 space-y-2.5">
                 <div class="flex flex-wrap items-center gap-2">
@@ -5902,7 +5922,11 @@
         if (inp) inp.value = '';
         document.getElementById('compareSearchDropdown')?.classList.add('hidden');
         renderCompareSlots();
-        if (compareList.length >= 2) runWatchCompareVerdict();
+        if (compareList.length >= 2) {
+          runWatchCompareVerdict();
+        } else if (compareList.length === 1 && !compareList[0].poster) {
+          enrichCompareContender(compareList[0]).then(() => renderCompareSlots());
+        }
       });
 
       document.getElementById('compareSlotsGrid')?.addEventListener('click', e => {
@@ -5929,30 +5953,45 @@
       document.getElementById('compareAutoFillBtn')?.addEventListener('click', () => {
         const typeF = document.getElementById('compareTypeSelect')?.value || 'all';
         const scopeF = document.getElementById('compareScopeSelect')?.value || 'everything';
-        let pool = state.vault.filter(v => {
-          if (!matchesArenaFormat(v, typeF)) return false;
-          if (scopeF === 'watched') return v.status === 'watched';
-          if (scopeF === 'watchlist') return v.status === 'watchlist';
-          if (scopeF === 'unwatched') return v.status !== 'watched';
-          return true;
-        });
-        if (pool.length < 2 && scopeF === 'everything') {
-          pool = state.vault.filter(v => matchesArenaFormat(v, typeF));
+        const watchedKeys = new Set(state.vault.filter(v => v.status === 'watched').map(v => (v.title || '').toLowerCase()));
+        const map = new Map();
+        const addCand = (it) => {
+          const title = (it?.title || '').trim();
+          if (!title) return;
+          const k = title.toLowerCase();
+          if (map.has(k)) return;
+          if (!matchesArenaFormat(it, typeF)) return;
+          if (scopeF === 'unwatched' && watchedKeys.has(k)) return;
+          map.set(k, it);
+        };
+
+        if (scopeF === 'watched') {
+          state.vault.filter(v => v.status === 'watched').forEach(addCand);
+        } else if (scopeF === 'watchlist') {
+          state.vault.filter(v => v.status === 'watchlist').forEach(addCand);
+        } else {
+          state.vault.forEach(addCand);
+          (typeof CURATED_RECOMMENDATIONS !== 'undefined' ? CURATED_RECOMMENDATIONS : []).forEach(addCand);
+          (typeof CURATED_UNIVERSES !== 'undefined' ? CURATED_UNIVERSES : []).forEach(u => (u.items || []).forEach(it => addCand({ ...it, synopsis: it.synopsis || `Part of ${u.name}` })));
+          (typeof ROULETTE_MEGA_CATALOG !== 'undefined' ? ROULETTE_MEGA_CATALOG : []).forEach(addCand);
+          (typeof rouletteLivePool !== 'undefined' ? rouletteLivePool : []).forEach(addCand);
         }
+
+        let pool = Array.from(map.values());
         if (pool.length < 2) {
-          showToast('Need at least 2 matching titles in your Vault for that filter! ⚖️');
+          showToast('Need at least 2 matching titles for that filter! ⚖️');
           return;
         }
-        const source = (scopeF === 'everything' && pool.filter(v => v.status === 'watchlist').length >= 3)
-          ? pool.filter(v => v.status === 'watchlist')
-          : pool;
+        const currentKeys = new Set(compareList.map(c => (c.title || '').toLowerCase()));
+        const freshPool = pool.filter(v => !currentKeys.has((v.title || '').toLowerCase()));
+        const source = freshPool.length >= 3 ? freshPool : pool;
         const shuffled = [...source].sort(() => Math.random() - 0.5).slice(0, 3);
         compareList = shuffled.map(v => ({
           title: v.title,
           type: v.type || 'movie',
           year: v.year || 2024,
-          poster: v.poster || '',
-          backdrop: v.backdrop || '',
+          poster: v.poster || getPosterUrl(v.title) || '',
+          backdrop: v.backdrop || getBackdropUrl(v.title) || '',
           genres: Array.isArray(v.genres) ? v.genres : [],
           runtimeHrs: v.runtimeHrs || (v.type === 'movie' ? 2.2 : 12),
           director: v.director || '',
